@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=5.2"
+  sensecap-watcher:
+    override_path: "../../third_party/SenseCAP-Watcher-Firmware/components/sensecap-watcher"
+  espressif/mdns: "^1.4.0"

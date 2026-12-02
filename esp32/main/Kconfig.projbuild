@@ -1,0 +1,44 @@
+menu "Watcher Face Actions"
+
+config WFA_WIFI_SSID
+    string "Wi-Fi SSID (2.4 GHz)"
+    default ""
+
+config WFA_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+
+config WFA_API_TOKEN
+    string "Bearer token required by the HTTP API"
+    default ""
+    help
+        Every HTTP request must send "Authorization: Bearer <token>".
+        The API stays off unless this is at least 16 characters.
+
+config WFA_HOSTNAME
+    string "mDNS hostname"
+    default "face-watcher"
+
+config WFA_PEOPLE
+    string "People who can enrol, comma-separated"
+    default ""
+    help
+        Listed in the swipe-up menu even before they are enrolled, so each person can
+        enrol at the device. Names are cut to 15 bytes. Anyone already enrolled is
+        listed too.
+
+config WFA_MQTT_URI
+    string "MQTT broker, e.g. mqtt://homeassistant.local"
+    default ""
+    help
+        Home Assistant's MQTT broker. Leave empty to run without Home Assistant.
+
+config WFA_MQTT_USER
+    string "MQTT username"
+    default ""
+
+config WFA_MQTT_PASSWORD
+    string "MQTT password"
+    default ""
+
+endmenu

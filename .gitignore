@@ -1,0 +1,12 @@
+tools/
+third_party/
+backup/
+esp32/build/
+esp32/sdkconfig
+esp32/sdkconfig.old
+esp32/sdkconfig.secrets
+esp32/managed_components/
+*.log
+__pycache__/
+# Regenerated per machine; records absolute paths to third_party/.
+esp32/dependencies.lock

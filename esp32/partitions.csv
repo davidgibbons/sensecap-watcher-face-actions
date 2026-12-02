@@ -1,0 +1,7 @@
+# Name,   Type, SubType, Offset,  Size, Flags
+# nvs stays first and the same size, so fingerprints survive the change from one app slot to two.
+nvs,      data, nvs,     ,        200k,
+phy_init, data, phy,     ,        0x1000,
+otadata,  data, ota,     ,        0x2000,
+ota_0,    app,  ota_0,   ,        6M,
+ota_1,    app,  ota_1,   ,        6M,

@@ -1,0 +1,11 @@
+# Copied from the pinned sscma-example-we2 by himax/build.sh.
+freertos_app.c
+hardfault_handler.c
+sscma.h
+drv_user_defined.mk
+linker/watcher.ld
+face_alignment.c
+face_alignment.h
+scrfd_postprocessing.cc
+scrfd_postprocessing.h
+scrfd_types.h
