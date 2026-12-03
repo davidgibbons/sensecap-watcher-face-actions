@@ -141,6 +141,7 @@ Run from the repository root. They read the Watcher's address and API token from
 | `scripts/ota.py` | Installs the last ESP32 build over Wi-Fi |
 | `scripts/backup.py` | Saves fingerprints and pictures to `backup/people.json`, or restores them with `--restore` |
 | `scripts/immich_enroll.py` | Enrols people from Immich |
+| `scripts/avatar.py` | Uses a photo file as someone's picture |
 | `scripts/tune.py` | Streams detections and match scores, for tuning |
 
 The fingerprints in a backup are biometric data. `backup.py` writes the file readable only by you, and git ignores `backup/`.
