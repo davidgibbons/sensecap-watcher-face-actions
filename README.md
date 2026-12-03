@@ -116,6 +116,22 @@ actions:
       message: "{{ trigger.to_state.attributes.person }} started the laundry"
 ```
 
+### Show text on the idle screen
+
+Publish plain text, retained, to `face_watcher/<hostname>/display`. The Watcher shows it while idle:
+
+```yaml
+action: mqtt.publish
+data:
+  topic: face_watcher/face-watcher/display
+  retain: true
+  payload: "Washer: Alice\n62%, 14 min left"
+```
+
+About four lines of 20 characters fit; text is cut off at 127 bytes. Publish an empty payload to clear it.
+
+While text is showing, the Watcher ignores faces so people can read it. Tapping the screen lets it recognise someone for the next 20 seconds. Automatic actions don't run until then.
+
 ## Scripts
 
 Run from the repository root. They read the Watcher's address and API token from `esp32/sdkconfig.secrets`. Any setting can be overridden with an environment variable, such as `WFA_HOST=192.168.1.50`. Each script's docstring has the full usage.

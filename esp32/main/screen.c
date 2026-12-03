@@ -87,7 +87,15 @@ static void on_gesture(lv_event_t *e)
 
 // ---- Main screen ----------------------------------------------------------------
 
-static lv_obj_t *arc, *avatar_box, *avatar_img, *initial, *title, *sub, *top_zone, *bot_zone, *bot_lbl;
+// LVGL task: a tap on the idle screen.
+static void on_wake(lv_event_t *e)
+{
+    xSemaphoreTake(app_lock, portMAX_DELAY);
+    app.awake_until = now_ms() + AWAKE_MS;
+    xSemaphoreGive(app_lock);
+}
+
+static lv_obj_t *arc, *avatar_box, *avatar_img, *initial, *title, *sub, *display, *top_zone, *bot_zone, *bot_lbl;
 static lv_obj_t *btn[MAX_BUTTONS], *btn_lbl[MAX_BUTTONS];
 
 // LVGL task: user data is 1 + the action's index, or 0 for Cancel.
@@ -160,6 +168,8 @@ void screen_init(void)
     lv_obj_align(title, LV_ALIGN_CENTER, 0, 55);
     sub = text(scr, &lv_font_montserrat_24, lv_color_hex(0xaaaaaa));
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, 100);
+    display = text(scr, &lv_font_montserrat_24, lv_color_hex(0xaaaaaa));
+    lv_obj_align(display, LV_ALIGN_CENTER, 0, -40); // where the picture goes; they are never shown together
 
     // Top half: one row per action, stacked.
     top_zone = lv_obj_create(scr);
@@ -196,6 +206,7 @@ void screen_init(void)
     lv_obj_set_flex_align(menu, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_add_flag(menu, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_event_cb(scr, on_gesture, LV_EVENT_GESTURE, NULL);
+    lv_obj_add_event_cb(scr, on_wake, LV_EVENT_CLICKED, NULL);
     lvgl_port_unlock();
 }
 
@@ -219,7 +230,7 @@ void screen_update(void)
     confirm_tick(&app.conf, now);
     if (training_expire(now)) app_note("Training timed out", NOTE_MS);
     confirm_t c = app.conf;
-    char      who[NAME_LEN] = "", msg[48] = "", done[32];
+    char      who[NAME_LEN] = "", msg[48] = "", done[32], shown[sizeof(app.display)];
     action_t  acts[MAX_BUTTONS];
     int       n_acts = 0;
     int       train_pct = -1; // >= 0 while training
@@ -231,6 +242,8 @@ void screen_update(void)
         if (c.state == C_CONFIRMED) n_acts = actions_for(who, false, acts, MAX_BUTTONS);
     }
     strlcpy(done, app.done, sizeof(done));
+    strlcpy(shown, app.display, sizeof(shown));
+    bool awake = (int32_t)(now - app.awake_until) < 0;
     if ((int32_t)(now - app.note_until) < 0) strlcpy(msg, app.note, sizeof(msg));
     bool hello = now - app.last_unknown < HELLO_MS && (int32_t)(now - c.quiet_until) >= 0;
     xSemaphoreGive(app_lock);
@@ -251,6 +264,8 @@ void screen_update(void)
     shown_pct = person ? shown_pct + (target - shown_pct) * 0.2f : 0;
     lv_arc_set_value(arc, (int)(shown_pct * 10));
     visible(avatar_box, person);
+    visible(display, !person);
+    set_text(display, shown);
     visible(avatar_img, pic != NULL);
     if (pic && lv_img_get_src(avatar_img) != pic) lv_img_set_src(avatar_img, pic);
     snprintf(buf, sizeof(buf), "%.1s", who);
@@ -265,6 +280,7 @@ void screen_update(void)
     } else switch (c.state) {
     case C_IDLE:
         strlcpy(buf, msg[0] ? msg : hello ? "Hello?" : "", sizeof(buf));
+        if (shown[0]) strlcpy(sub_text, awake ? "Look at me" : "Tap to start", sizeof(sub_text));
         break;
     case C_CONFIRMING:
         strlcpy(buf, who, sizeof(buf));

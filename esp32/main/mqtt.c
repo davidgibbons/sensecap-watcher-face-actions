@@ -41,6 +41,7 @@ static void on_mqtt(void *arg, esp_event_base_t base, int32_t id, void *data)
     if (id == MQTT_EVENT_CONNECTED) {
         ESP_LOGI(TAG, "connected");
         esp_mqtt_client_subscribe(client, BASE "/actions", 1);
+        esp_mqtt_client_subscribe(client, BASE "/display", 1);
         esp_mqtt_client_subscribe(client, "homeassistant/status", 1);
         announce();
     } else if (id == MQTT_EVENT_DATA) {
@@ -55,6 +56,10 @@ static void on_mqtt(void *arg, esp_event_base_t base, int32_t id, void *data)
             xSemaphoreGive(app_lock);
             if (ok) ESP_LOGI(TAG, "actions updated");
             else ESP_LOGW(TAG, "ignored bad actions: %s", msg);
+        } else if (msg && strcmp(topic, BASE "/display") == 0) {
+            xSemaphoreTake(app_lock, portMAX_DELAY);
+            strlcpy(app.display, msg, sizeof(app.display));
+            xSemaphoreGive(app_lock);
         } else if (msg && strcmp(msg, "online") == 0) {
             announce(); // Home Assistant restarted
         }

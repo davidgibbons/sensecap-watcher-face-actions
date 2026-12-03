@@ -20,6 +20,7 @@ extern SemaphoreHandle_t app_lock;
 
 #define NOTE_MS  3000 // how long a note ("Saved Alice") stays on screen
 #define HELLO_MS 1500 // show "Hello?" this long after an unrecognised face
+#define AWAKE_MS 20000 // how long a tap lets faces be read while display text is up
 
 typedef struct {
     confirm_t conf;         // who is in front of the camera, and how sure we are
@@ -28,6 +29,8 @@ typedef struct {
     char      note[48];     // brief message shown on the idle screen
     uint32_t  note_until;
     char      done[32];     // label of the action just run, shown with "Thanks"
+    char      display[128]; // text from Home Assistant for the idle screen
+    uint32_t  awake_until;  // with display text up, faces are ignored unless a tap set this
 } app_state_t;
 
 extern app_state_t app; // under app_lock

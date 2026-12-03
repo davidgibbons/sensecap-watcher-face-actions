@@ -116,7 +116,9 @@ static void on_event(sscma_client_handle_t c, const sscma_client_reply_t *reply,
             if (who == WHO_UNKNOWN) who = people_group(i);
         }
     }
-    if (any && !training_active() && !app.menu_open) {
+    // Someone reading the display text is not asking for anything until they tap.
+    bool reading = app.display[0] && app.conf.state == C_IDLE && (int32_t)(now - app.awake_until) >= 0;
+    if (any && !training_active() && !app.menu_open && !reading) {
         if (confirm_face(&app.conf, who, now)) app_confirmed(now);
         if (who == WHO_UNKNOWN) app.last_unknown = now;
     }
